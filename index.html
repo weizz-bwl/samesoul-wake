@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Samesoul 3.0「Hi, Samesoul」语音唤醒可行性评估：纯 App 锁屏做不了；软件与硬件两条路研发难度都很高，综合投入产出更建议押注硬件唤醒与专属定制款。">
+<title>Samesoul 3.0「Hi, Samesoul」语音唤醒 · 可行性评估</title>
+<style>
+:root {
+  --ink: #0f1e30;
+  --ink-2: #384c61;
+  --muted: #66788a;
+  --subtle: #8c9cac;
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --soft: #f7f9fc;
+  --line: rgba(15, 30, 48, 0.08);
+
+  --navy-1: #0a1829;
+  --navy-2: #122d4a;
+  --sky: #1184cc;
+  --sky-soft: #eaf5fd;
+  --teal: #0d8578;
+  --teal-soft: #e6f6f3;
+  --teal-line: #b6e3da;
+
+  --red: #c93836;
+  --red-soft: #fdf0f0;
+  --red-line: #f5c6c5;
+
+  --amber: #b8680a;
+  --amber-soft: #fef5e7;
+  --amber-line: #f4d6a8;
+
+  --violet: #5542b3;
+  --violet-soft: #f2effc;
+  --violet-line: #d6ccf7;
+
+  --gold: #9a6511;
+  --gold-soft: #fff9eb;
+  --gold-line: #f2d99b;
+
+  --shadow-card: 0 6px 24px rgba(12, 27, 46, 0.05), 0 1px 2px rgba(12, 27, 46, 0.04);
+  --shadow-focus: 0 12px 32px rgba(13, 133, 120, 0.11), 0 2px 6px rgba(12, 27, 46, 0.04);
+  --shadow-hero: 0 20px 44px rgba(7, 18, 33, 0.28);
+  --r-xl: 22px;
+  --r-lg: 16px;
+  --r-md: 12px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p, ul { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+
+.wrap {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+/* ==================== HERO ==================== */
+.hero {
+  position: relative;
+  background:
+    radial-gradient(95% 75% at 92% 4%, rgba(44, 160, 232, 0.30) 0%, rgba(16, 148, 134, 0.14) 42%, transparent 72%),
+    radial-gradient(70% 60% at 6% 96%, rgba(201, 56, 54, 0.16) 0%, transparent 65%),
+    linear-gradient(155deg, var(--navy-1) 0%, var(--navy-2) 100%);
+  color: #fff;
+  padding: 32px 0 38px;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  border: 1px solid rgba(162, 217, 252, 0.14);
+  top: -135px;
+  right: -115px;
+  pointer-events: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 1px solid rgba(162, 217, 252, 0.09);
+  top: -80px;
+  right: -60px;
+  pointer-events: none;
+}
+
+.brand-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #bfe8ff;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ee9c4;
+  box-shadow: 0 0 10px #4ee9c4;
+}
+
+.doc-tag {
+  font-size: 12px;
+  color: rgba(220, 236, 250, 0.72);
+}
+
+.hero h1 {
+  margin-top: 20px;
+  font-size: clamp(27px, 7.2vw, 36px);
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(95deg, #9be0ff 0%, #6ef0d2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-sub {
+  margin-top: 10px;
+  font-size: 14.5px;
+  color: rgba(226, 238, 249, 0.82);
+  line-height: 1.65;
+}
+
+/* 核心结论卡 */
+.verdict-card {
+  margin-top: 22px;
+  border-radius: var(--r-xl);
+  padding: 18px 18px 17px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-hero);
+}
+
+.verdict-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(239, 77, 74, 0.22);
+  border: 1px solid rgba(255, 138, 134, 0.42);
+  color: #ffb8b6;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.verdict-main {
+  margin-top: 11px;
+  font-size: 18.5px;
+  line-height: 1.42;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.verdict-desc {
+  margin-top: 7px;
+  font-size: 13.8px;
+  line-height: 1.68;
+  color: rgba(232, 242, 252, 0.86);
+}
+
+.verdict-desc strong { color: #ffffff; font-weight: 700; }
+
+.verdict-foot {
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 13px;
+  color: #8df0d8;
+  font-weight: 600;
+}
+
+/* ==================== MAIN ==================== */
+main.wrap {
+  padding-top: 28px;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+}
+
+.sec + .sec { margin-top: 28px; }
+
+.sec-head { margin-bottom: 12px; }
+
+.sec-num {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--teal);
+  text-transform: uppercase;
+}
+
+.sec-head h2 {
+  margin-top: 3px;
+  font-size: 20px;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sec-head p {
+  margin-top: 4px;
+  font-size: 13.8px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ==================== 01 为什么做不了 ==================== */
+.why-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.why-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.why-card.red-tint {
+  background: linear-gradient(180deg, #fffafa 0%, #ffffff 100%);
+  border-color: var(--red-line);
+}
+
+.ico-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.ico-box.blue { background: var(--sky-soft); color: var(--sky); }
+.ico-box.red { background: var(--red-soft); color: var(--red); }
+
+.why-card b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.why-card p {
+  margin-top: 4px;
+  font-size: 13.8px;
+  color: var(--ink-2);
+  line-height: 1.64;
+}
+
+.fact-strip {
+  margin-top: 10px;
+  padding: 13px 15px;
+  border-radius: var(--r-md);
+  background: #edf3f8;
+  border: 1px solid #d5e2ee;
+  font-size: 13.5px;
+  color: #243b52;
+  line-height: 1.62;
+}
+
+.fact-strip strong { color: var(--ink); font-weight: 800; }
+
+/* ==================== 02 两条路（难度相近，更倾向硬件） ==================== */
+.option-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.option-card {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.option-card.preferred {
+  border: 1.5px solid var(--teal-line);
+  box-shadow: var(--shadow-focus);
+}
+
+.option-top-bar { height: 5px; width: 100%; }
+
+.opt-1 .option-top-bar {
+  background: linear-gradient(90deg, #7c93a8, #b3c2d1);
+}
+
+.opt-2 .option-top-bar {
+  background: linear-gradient(90deg, var(--teal), var(--sky));
+}
+
+.option-body { padding: 18px 17px 19px; }
+
+.opt-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.opt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.opt-1 .opt-badge { background: #edf2f7; color: #475d72; }
+.opt-2 .opt-badge { background: var(--teal-soft); color: var(--teal); }
+
+.diff-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.diff-label-extreme { color: var(--red); }
+
+.diff-dots {
+  display: inline-flex;
+  gap: 3.5px;
+}
+
+.diff-dots i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dfe6ee;
+}
+
+.diff-dots i.on { background: var(--red); }
+
+.option-body h3 {
+  margin-top: 11px;
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.opt-lead {
+  margin-top: 7px;
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.66;
+}
+
+.scope-box {
+  margin-top: 13px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
+.scope-box.muted-box {
+  background: #f3f6f9;
+  border: 1px solid #d9e2ec;
+  color: #31465b;
+}
+
+.scope-box.warn-box {
+  background: var(--red-soft);
+  border: 1px solid var(--red-line);
+  color: #742120;
+}
+
+.scope-box strong { font-weight: 800; }
+
+.hard-title {
+  margin-top: 15px;
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.hard-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+}
+
+.hard-list li {
+  position: relative;
+  padding: 11px 13px 11px 34px;
+  border-radius: var(--r-md);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-size: 13.6px;
+  color: var(--ink-2);
+  line-height: 1.62;
+}
+
+.hard-list li::before {
+  content: attr(data-n);
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  background: #fbd9d8;
+  color: var(--red);
+}
+
+.hard-list li strong { color: var(--ink); font-weight: 750; }
+
+/* 专属定制款高溢价亮点卡 */
+.premium-box {
+  margin-top: 15px;
+  padding: 15px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(145deg, #fffdf6 0%, #fff6e2 100%);
+  border: 1px solid var(--gold-line);
+}
+
+.premium-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.premium-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #faecc6;
+  color: var(--gold);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.premium-box h4 {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  line-height: 1.4;
+  font-weight: 800;
+  color: #5c3a06;
+}
+
+.premium-box p {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #6b4914;
+}
+
+.premium-steps {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+}
+
+.p-step {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(212, 170, 88, 0.35);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #5a3c0c;
+}
+
+.p-step b {
+  display: block;
+  font-size: 12.5px;
+  color: #3f2804;
+}
+
+/* ==================== 03 一张极简对照表 ==================== */
+.summary-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.sum-row {
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.sum-row:last-child { border-bottom: 0; }
+
+.sum-row.rec-row {
+  background: linear-gradient(180deg, #f2fbf9 0%, #ffffff 100%);
+}
+
+.sum-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.sum-note {
+  grid-column: 1 / -1;
+  font-size: 13.2px;
+  color: var(--muted);
+  line-height: 1.56;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.pill.no { background: var(--red-soft); color: var(--red); }
+.pill.mid { background: #edf2f7; color: #475d72; }
+.pill.rec { background: var(--teal-soft); color: var(--teal); }
+
+.advice-bar {
+  margin-top: 12px;
+  padding: 15px 16px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(145deg, var(--navy-1) 0%, var(--navy-2) 100%);
+  color: #e6f2fc;
+  font-size: 13.8px;
+  line-height: 1.68;
+  box-shadow: var(--shadow-card);
+}
+
+.advice-bar strong { color: #86f2d8; font-weight: 800; }
+
+.footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--subtle);
+  line-height: 1.75;
+}
+
+/* ==================== TABLET / DESKTOP ==================== */
+@media (min-width: 640px) {
+  .wrap { padding-left: 24px; padding-right: 24px; }
+  main.wrap { padding-top: 34px; }
+  .hero { padding: 44px 0 46px; }
+  .verdict-card { padding: 22px 24px; }
+  .why-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .option-body { padding: 22px 24px 24px; }
+  .hard-list { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .premium-steps { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== HERO: 核心结论 ==================== -->
+<header class="hero">
+  <div class="wrap">
+    <div class="brand-bar">
+      <span class="brand-pill"><span class="pulse-dot"></span>SAMESOUL 3.0 · 评估简报</span>
+      <span class="doc-tag">实事求是 · 极简版</span>
+    </div>
+
+    <h1>「<em>Hi, Samesoul</em>」语音唤醒<br>真实边界与方向建议</h1>
+    <p class="hero-sub">用最直白的话说清：哪些做不了、两条可行路各自的难度，以及为什么更建议押注硬件。</p>
+
+    <div class="verdict-card">
+      <div class="verdict-top">
+        <span class="stop-pill">✕ 核心结论</span>
+      </div>
+      <div class="verdict-main">手机锁屏 / 后台直接喊「Hi, Samesoul」唤醒——纯 App 做不了</div>
+      <p class="verdict-desc">
+        不是 AI 不行，而是<strong>苹果和安卓从底层锁死了权限</strong>。强行后台开麦会直接触发<strong>应用商店拒审、老版本被下架</strong>，手机耗电也会暴增。
+      </p>
+      <div class="verdict-foot">现实条件下最多有 2 条路，研发难度都很高——同等投入下，更建议做硬件唤醒 ↓</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ==================== 01 为什么纯 App 做不了 ==================== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">01 · 为什么做不了</div>
+      <h2>不是 AI 听不懂，是手机厂商不给权限</h2>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="ico-box blue" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+            <rect x="9" y="9" width="6" height="6"></rect>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"></path>
+          </svg>
+        </div>
+        <div>
+          <b>Siri / 小爱 / 小艺有专属芯片特权</b>
+          <p>手机里专门有一块极低功耗芯片听“锁屏唤醒”，但<strong>只给手机厂商自己用</strong>，绝不开放给任何第三方 App。</p>
+        </div>
+      </div>
+
+      <div class="why-card red-tint">
+        <div class="ico-box red" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <b>所有外部 App 锁屏即冻结，严禁后台偷听</b>
+          <p>只要退后台或锁屏，系统直接冻结 App。敢强行后台监听，<strong>苹果直接拒审、国内商店按“偷听”下架</strong>，顶部还会常亮红/绿点吓跑用户。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fact-strip">
+      <strong>拿自己手机一试便知：</strong>字节的<strong>豆包</strong>、OpenAI 的<strong>ChatGPT</strong>、<strong>Kimi</strong> 都不缺顶尖 AI，但锁屏喊它们一样喊不醒——字节最后为了实现随时喊豆包，不得不自己去做了 AI 硬件耳机。
+    </div>
+  </section>
+
+  <!-- ==================== 02 两条路对比（难度相近，更倾向硬件） ==================== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">02 · 仅有的两条路（难度相近）</div>
+      <h2>两条路都很硬核，但投入产出完全不同</h2>
+      <p>不论做软件还是做硬件，都必须专项采集数据、训练并打磨模型；既然都要啃硬骨头，更建议把钱和时间砸在天花板更高的硬件上。</p>
+    </div>
+
+    <div class="option-stack">
+
+      <!-- 方向 1：开 App 唤醒 -->
+      <article class="option-card opt-1">
+        <div class="option-top-bar"></div>
+        <div class="option-body">
+          <div class="opt-meta">
+            <span class="opt-badge">方向一 · 纯软件上限</span>
+            <span class="diff-meter">
+              <span class="diff-label-extreme">难度：很高</span>
+              <span class="diff-dots" aria-label="难度 5 颗星（满分 5 颗星）">
+                <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              </span>
+            </span>
+          </div>
+
+          <h3>打开 App，喊「Hi, Samesoul」唤醒</h3>
+          <p class="opt-lead">
+            用户主动打开 Samesoul 放在桌面或支架上，在 <strong>App 亮屏前台</strong>时喊 “Hi, Samesoul” 进入语音对话。
+          </p>
+
+          <div class="scope-box muted-box">
+            <strong>最大短板（投入高、天花板低）：</strong>必须亮屏停在 App 页面里才有效，<strong>一锁屏或切微信立刻失效</strong>；花大力气做完，用户依然觉得“不如 Siri / 小爱方便”。
+          </div>
+
+          <div class="hard-title">同样很难做（绝不是接个接口就能搞定）</div>
+          <ul class="hard-list">
+            <li data-n="1"><strong>必须专项训练定制模型：</strong>“Hi, Samesoul” 是中英自造词，没有现成免费模型；必须专门采音自训离线小模型（或每年交高额商用 SDK 授权费）。</li>
+            <li data-n="2"><strong>国人口音极杂，覆盖难：</strong>不同地区用户念 “Samesoul” 发音五花八门，必须采集海量真人不同口音样本反复训练，否则经常喊不醒。</li>
+            <li data-n="3"><strong>3 音节极易误唤醒：</strong>词偏短，日常聊天或电视声音容易乱触发，要做到“喊得醒又不乱答应”需要长周期调优。</li>
+            <li data-n="4"><strong>跨机型适配与耗电消耗：</strong>需同时适配 iOS 与各品牌安卓机麦克风差异、处理播音回声打断与前台发热耗电。</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- 方向 2：硬件小模型烧录（更推荐） -->
+      <article class="option-card opt-2 preferred">
+        <div class="option-top-bar"></div>
+        <div class="option-body">
+          <div class="opt-meta">
+            <span class="opt-badge">方向二 · 硬件（更推荐）</span>
+            <span class="diff-meter">
+              <span class="diff-label-extreme">难度：很高</span>
+              <span class="diff-dots" aria-label="难度 5 颗星（满分 5 颗星）">
+                <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+              </span>
+            </span>
+          </div>
+
+          <h3>训练唤醒小模型，烧录到独立硬件</h3>
+          <p class="opt-lead">
+            彻底跳出手机系统封锁，由自有硬件（独立麦克风 + 芯片）24 小时本地监听唤醒词——<strong>既然软硬件研发难度大同小异，把精力投入硬件，才能真正做出“不掏手机、随时喊醒”的完整体验。</strong>
+          </p>
+
+          <div class="scope-box warn-box">
+            <strong>实话预警（切勿低估难度）：</strong>目前团队虽然已经跑通了极早期的<strong>技术雏形</strong>，但从“实验室安静环境能喊通”到“真正稳定交付给用户”，中间仍横着<strong>量产级高难度攻坚</strong>。
+          </div>
+
+          <div class="hard-title">为什么硬件唤醒同样极难？（4 座技术大山）</div>
+          <ul class="hard-list">
+            <li data-n="1"><strong>算力极限压缩极难：</strong>硬件芯片内存和算力只有手机几百分之一，要把听懂多口音的 AI 模型硬压到几十 KB 烧进芯片，同时兼顾省电不发烫，容错率极低。</li>
+            <li data-n="2"><strong>装壳后的声学落差极大：</strong>空板能喊通只是第一步；装进外壳放进客厅/卧室后，叠加<strong>外壳共振、2~3 米远场衰减与电视环境噪音</strong>，识别率会大跌，需大量实景采音重训。</li>
+            <li data-n="3"><strong>回声自干扰与防误触很难压：</strong>喇叭离麦克风极近，自己说话极易干扰收音；24 小时常开又容易半夜/闲聊误亮，压低误唤醒非常耗时。</li>
+            <li data-n="4"><strong>软硬跨学科长周期：</strong>同时横跨 AI 模型训练、嵌入式固件烧录、壳体声学结构与云端联动，研发周期与调校门槛很高。</li>
+          </ul>
+
+          <!-- 高溢价专属定制款构想 -->
+          <div class="premium-box">
+            <div class="premium-head">
+              <span class="premium-pill">★ 硬件独有的高溢价商业延伸</span>
+            </div>
+            <h4>进阶玩法：「专属唤醒词定制款」—— 直接把技术变成高毛利卖点</h4>
+            <p>
+              除了标准款喊 “Hi, Samesoul”，未来还可推出加价<strong>「唤醒词高定款」</strong>：用户可自定义专属昵称，且模型只针对机主本人声线专项训练，不仅<strong>自带情感仪式感与高溢价</strong>，而且只适配机主一人声音反而更贴合专属体验！
+            </p>
+            <div class="premium-steps">
+              <div class="p-step"><b>① 选定制款</b>加付定制费，自选专属昵称</div>
+              <div class="p-step"><b>② 采用户语音</b>录制几段不同语速/距离人声</div>
+              <div class="p-step"><b>③ 训专属小模</b>云端增强，专训机主小模型</div>
+              <div class="p-step"><b>④ 烧录测完发货</b>烧录实测达标后发出（后期支持 OTA）</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ==================== 03 一张极简对照表 ==================== -->
+  <section class="sec">
+    <div class="sec-head">
+      <div class="sec-num">03 · 一眼记住</div>
+      <h2>三条结论与方向建议</h2>
+    </div>
+
+    <div class="summary-card">
+      <div class="sum-row">
+        <span class="sum-name">纯 App 锁屏 / 后台喊醒</span>
+        <span class="pill no">做不了</span>
+        <span class="sum-note">苹果/安卓底层封死，大厂也做不了；强做会直接触发拒审或已上架版本被下架。</span>
+      </div>
+      <div class="sum-row">
+        <span class="sum-name">方向一：打开 App 后喊醒</span>
+        <span class="pill mid">难度高 · 场景受限</span>
+        <span class="sum-note">同样要重投入采音训模型、压误触，但一锁屏就失效，投入产出比偏低。</span>
+      </div>
+      <div class="sum-row rec-row">
+        <span class="sum-name">方向二：硬件小模型唤醒</span>
+        <span class="pill rec">难度高 · 更建议押注</span>
+        <span class="sum-note">虽仅早期雏形且量产很难，但唯一能做到随时唤醒，还能衍生高溢价「专属唤醒词定制款」。</span>
+      </div>
+    </div>
+
+    <div class="advice-bar">
+      <strong>核心建议：</strong>方向一和方向二都要啃高难度模型训练，<strong>与其花同等精力做一个“锁屏就失效”的半残 App 功能，不如把研发重心押注在自有硬件唤醒上</strong>——攻克后既是产品体验壁垒，也能直接做成高毛利专属定制卖点。
+    </div>
+
+    <footer class="footer">
+      Samesoul 3.0 语音唤醒技术可行性简报<br>
+      实事求是评估边界 · 把高难度研发投入在真正有壁垒的方向上
+    </footer>
+  </section>
+
+</main>
+</body>
+</html>
